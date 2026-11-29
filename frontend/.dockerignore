@@ -1,0 +1,12 @@
+node_modules/
+build/
+.git/
+.gitignore
+README.md
+.nvmrc
+.eslintrc.cjs
+*.log
+.env
+.env.development
+.env.local
+.env.*.local
