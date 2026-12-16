@@ -1,6 +1,7 @@
 
 services:
   api:
+    image: app_api:${IMAGE_TAG:-latest}
     build:
       context: backend
       dockerfile: deployment/Dockerfile
@@ -25,6 +26,7 @@ services:
 
 
   web:
+    image: app_web:${IMAGE_TAG:-latest}
     build:
       context: frontend
       dockerfile: deployment/Dockerfile

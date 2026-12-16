@@ -7,6 +7,11 @@ on:
 
 env:
   COMPOSE_PROJECT_NAME: app_ci
+  POSTGRES_HOST: database
+  POSTGRES_DATABASE: app_db
+  POSTGRES_PORT: "5432"
+  POSTGRES_USER: app_user
+  POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
 
 jobs:
   lint-and-test:
@@ -73,10 +78,38 @@ jobs:
   build:
     runs-on: ubuntu-latest
     needs: lint-and-test
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
 
+    env:
+      IMAGE_TAG: ${{ github.sha }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Build Docker images
         run: docker compose build
+
+      - name: Show docker images after build
+        run: docker images
+
+      - name: Login to Github container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+          
+      - name: Tag docker images
+        run: |
+          OWNER=${GITHUB_REPOSITORY_OWNER,,}
+          docker tag app_api:${IMAGE_TAG} ghcr.io/${OWNER}/app_api:${IMAGE_TAG}
+          docker tag app_web:${IMAGE_TAG} ghcr.io/${OWNER}/app_web:${IMAGE_TAG}
+
+      - name: Push docker images
+        run: |
+          OWNER=${GITHUB_REPOSITORY_OWNER,,}
+          docker push ghcr.io/${OWNER}/app_api:${IMAGE_TAG}
+          docker push ghcr.io/${OWNER}/app_web:${IMAGE_TAG}
