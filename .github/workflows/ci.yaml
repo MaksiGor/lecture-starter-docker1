@@ -101,7 +101,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-          
+
       - name: Tag docker images
         run: |
           OWNER=${GITHUB_REPOSITORY_OWNER,,}
@@ -113,3 +113,15 @@ jobs:
           OWNER=${GITHUB_REPOSITORY_OWNER,,}
           docker push ghcr.io/${OWNER}/app_api:${IMAGE_TAG}
           docker push ghcr.io/${OWNER}/app_web:${IMAGE_TAG}
+          
+  release:
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    environment: production
+
+    steps:
+      - name: Prepare release
+        run: |
+          echo "Release approved"
+          echo "Release version: ${{ github.sha }}"
